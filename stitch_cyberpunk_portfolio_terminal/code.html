@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>QR // AI PRODUCT TERMINAL</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;family=Material+Symbols+Outlined:wght@100..700&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-fixed": "#60ff99",
+                    "on-tertiary-container": "#006b82",
+                    "on-tertiary-fixed-variant": "#004e5f",
+                    "error-container": "#93000a",
+                    "on-secondary-fixed": "#380038",
+                    "secondary-fixed": "#ffd7f5",
+                    "outline": "#849585",
+                    "inverse-primary": "#006d37",
+                    "on-secondary-container": "#500050",
+                    "on-surface": "#e4e1e9",
+                    "on-primary-container": "#007139",
+                    "on-primary": "#003919",
+                    "surface-container-highest": "#35343a",
+                    "on-primary-fixed-variant": "#005228",
+                    "surface-bright": "#39383e",
+                    "primary-fixed-dim": "#00e479",
+                    "error": "#ffb4ab",
+                    "on-primary-fixed": "#00210c",
+                    "background": "#0a0a0f",
+                    "on-tertiary": "#003642",
+                    "tertiary-fixed-dim": "#3cd7ff",
+                    "secondary-container": "#fe00fe",
+                    "secondary": "#ffabf3",
+                    "surface-container-low": "#1b1b20",
+                    "on-tertiary-fixed": "#001f27",
+                    "inverse-on-surface": "#303036",
+                    "secondary-fixed-dim": "#ffabf3",
+                    "on-secondary": "#5b005b",
+                    "tertiary-container": "#a7e8ff",
+                    "primary-container": "#00ff88",
+                    "primary": "#f1ffef",
+                    "surface-container-lowest": "#0e0e13",
+                    "outline-variant": "#3b4b3d",
+                    "on-surface-variant": "#b9cbb9",
+                    "inverse-surface": "#e4e1e9",
+                    "surface-dim": "#131318",
+                    "on-error-container": "#ffdad6",
+                    "surface-variant": "#35343a",
+                    "surface-container-high": "#2a292f",
+                    "tertiary": "#f6fcff",
+                    "on-secondary-fixed-variant": "#810081",
+                    "tertiary-fixed": "#b4ebff",
+                    "on-error": "#690005",
+                    "surface-container": "#1f1f25",
+                    "on-background": "#e4e1e9",
+                    "surface-tint": "#00e479",
+                    "surface": "#131318"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "lg": "40px",
+                    "md": "24px",
+                    "xs": "8px",
+                    "sm": "16px",
+                    "base": "4px",
+                    "container-max": "1200px",
+                    "xl": "80px",
+                    "gutter": "24px"
+            },
+            "fontFamily": {
+                    "body-md": ["JetBrains Mono"],
+                    "body-lg": ["JetBrains Mono"],
+                    "display-lg-mobile": ["Space Grotesk"],
+                    "label-caps": ["Space Mono"],
+                    "headline-md": ["Space Grotesk"],
+                    "code-snippet": ["JetBrains Mono"],
+                    "display-lg": ["Space Grotesk"]
+            },
+            "fontSize": {
+                    "body-md": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "display-lg-mobile": ["32px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.2em", "fontWeight": "700"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "code-snippet": ["14px", {"lineHeight": "1.4", "fontWeight": "400"}],
+                    "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "0.1em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        @keyframes scanline-anim {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        @keyframes glitch {
+            0% { transform: translate(0); clip-path: inset(45% 0 50% 0); }
+            5% { transform: translate(-2px, -2px); clip-path: inset(10% 0 85% 0); text-shadow: -2px 0 #ff00ff, 2px 0 #00ffff; }
+            10% { transform: translate(2px, 2px); clip-path: inset(80% 0 5% 0); }
+            15% { transform: translate(0); clip-path: inset(0 0 0 0); text-shadow: none; }
+            100% { transform: translate(0); clip-path: inset(0 0 0 0); }
+        }
+        @keyframes hud-pulse {
+            0%, 100% { border-color: rgba(96, 255, 153, 0.3); box-shadow: 0 0 5px rgba(96, 255, 153, 0.1); }
+            50% { border-color: rgba(96, 255, 153, 0.8); box-shadow: 0 0 15px rgba(96, 255, 153, 0.3); }
+        }
+        @keyframes logo-glow {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(96, 255, 153, 0.8)); opacity: 1; }
+            50% { filter: drop-shadow(0 0 20px rgba(96, 255, 153, 1)); opacity: 0.9; }
+        }
+
+        .scanline-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%);
+            background-size: 100% 4px;
+            z-index: 100;
+            pointer-events: none;
+        }
+        
+        .scanline-moving {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(96, 255, 153, 0.05);
+            opacity: 0.5;
+            z-index: 101;
+            pointer-events: none;
+            animation: scanline-anim 8s linear infinite;
+        }
+
+        .grid-bg {
+            background-image: radial-gradient(rgba(96, 255, 153, 0.1) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        .chamfer {
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        .chamfer-btn {
+            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+        }
+
+        .chromatic-aberration {
+            position: relative;
+        }
+        
+        .hero-glitch {
+            animation: glitch 5s infinite;
+        }
+
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-on-scroll.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hover-glow:hover {
+            box-shadow: 0 0 20px rgba(96, 255, 153, 0.4);
+        }
+
+        .hud-border-pulse {
+            animation: hud-pulse 4s ease-in-out infinite;
+        }
+
+        .logo-pulse {
+            animation: logo-glow 3s ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .scanline-moving, .hero-glitch, .reveal-on-scroll, .hud-border-pulse, .logo-pulse {
+                animation: none !important;
+                transition: none !important;
+                transform: none !important;
+                opacity: 1 !important;
+                clip-path: none !important;
+            }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0f; }
+        ::-webkit-scrollbar-thumb { background: #2a2a3a; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #60ff99; }
+    </style>
+</head>
+<body class="bg-background font-body-md text-on-surface selection:bg-primary-container selection:text-on-primary-container overflow-x-hidden">
+<div class="scanline-overlay"></div>
+<div class="scanline-moving"></div>
+<div class="fixed inset-0 grid-bg opacity-20 pointer-events-none"></div>
+<!-- Top Navigation Shell -->
+<header class="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-outline-variant shadow-[0_0_15px_rgba(0,228,121,0.2)]">
+<div class="flex justify-between items-center px-lg py-sm max-w-container-max mx-auto">
+<div class="font-display-lg text-display-lg text-primary-fixed logo-pulse">
+            Q
+        </div>
+<nav class="hidden md:flex gap-md">
+<a class="text-primary-fixed font-bold border-b-2 border-primary-fixed pb-1 font-label-caps text-label-caps hover:drop-shadow-[0_0_8px_rgba(96,255,153,0.6)] transition-all" href="#home">Home</a>
+<a class="text-on-surface-variant font-medium font-label-caps text-label-caps hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(96,255,153,0.6)] transition-all" href="#about">About Me</a>
+<a class="text-on-surface-variant font-medium font-label-caps text-label-caps hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(96,255,153,0.6)] transition-all" href="#portfolio">Portfolio</a>
+<a class="text-on-surface-variant font-medium font-label-caps text-label-caps hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(96,255,153,0.6)] transition-all" href="#methodology">Methodology</a>
+<a class="text-on-surface-variant font-medium font-label-caps text-label-caps hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(96,255,153,0.6)] transition-all" href="#contact">Contact Me</a>
+</nav>
+<div class="md:hidden">
+<span class="material-symbols-outlined text-primary-fixed">menu</span>
+</div>
+</div>
+</header>
+<main class="relative z-10">
+<!-- Hero Section -->
+<section class="min-h-screen flex items-center justify-center pt-xl px-md reveal-on-scroll" id="home">
+<div class="max-w-container-max w-full grid grid-cols-1 lg:grid-cols-2 gap-xl items-center">
+<div class="space-y-md">
+<div class="inline-block px-sm py-xs bg-primary-fixed/10 border border-primary-fixed text-primary-fixed font-label-caps text-label-caps chamfer mb-sm">
+                    [SYSTEM_READY_STABLE]
+                </div>
+<h1 class="font-display-lg text-display-lg-mobile md:text-display-lg text-primary-fixed hero-glitch leading-tight">
+                    Hi, I'm QR, an AI Product Manager.
+                </h1>
+<p class="font-code-snippet text-body-lg text-on-surface-variant border-l-4 border-primary-fixed pl-md max-w-lg min-h-[4.8rem]">
+<span data-text="&gt; Focusing on AI Agents, RAG, business process intelligence, and 0-&gt;1 product launches" id="typewriter-text"></span><span class="cursor-blink inline-block w-[2px] h-6 bg-primary-fixed ml-1 align-middle">|</span>
+</p>
+<div class="pt-md">
+<button class="bg-primary-container text-on-primary-container font-label-caps text-label-caps px-lg py-md chamfer-btn hover-glow shadow-[0_0_10px_rgba(0,255,136,0.2)] transition-all active:scale-95">
+                        CONTACT ME
+                    </button>
+</div>
+</div>
+<div class="relative hidden lg:block reveal-on-scroll" style="transition-delay: 200ms">
+<div class="chamfer bg-surface-container-low border border-outline-variant p-md relative overflow-hidden backdrop-blur-sm hud-border-pulse">
+<div class="absolute top-0 right-0 p-xs font-label-caps text-[10px] text-primary-fixed/50">HUD_V2.0.4</div>
+<div class="space-y-sm font-code-snippet text-primary-fixed/80">
+<div class="flex items-center gap-sm">
+<span class="text-primary-fixed opacity-50">&gt;</span>
+<span>status: <span class="text-primary-fixed">online</span></span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="text-primary-fixed opacity-50">&gt;</span>
+<span>role: <span class="text-primary-fixed">product_manager</span></span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="text-primary-fixed opacity-50">&gt;</span>
+<span>stack: <span class="text-primary-fixed">agents | rag | 0-1</span></span>
+</div>
+<div class="mt-md pt-md border-t border-outline-variant/30 text-on-surface-variant text-xs">
+                            0x01: ARCHITECTURE_VALIDATION<br/>
+                            0x02: AGENT_LOGIC_FLOW<br/>
+                            0x03: SEMANTIC_SEARCH_OPT
+                        </div>
+<div class="mt-md h-32 w-full bg-primary-fixed/5 relative chamfer">
+<div class="absolute inset-x-0 top-1/2 h-px bg-primary-fixed/20"></div>
+<div class="absolute inset-y-0 left-1/2 w-px bg-primary-fixed/20"></div>
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="w-24 h-24 border border-primary-fixed/40 rounded-full animate-pulse"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Decorative Corners -->
+<div class="absolute -top-4 -left-4 w-8 h-8 border-t-2 border-l-2 border-primary-fixed"></div>
+<div class="absolute -bottom-4 -right-4 w-8 h-8 border-b-2 border-r-2 border-primary-fixed"></div>
+</div>
+</div>
+</section>
+<!-- About Section -->
+<section class="py-xl px-md bg-surface-container-lowest/50 reveal-on-scroll" id="about">
+<div class="max-w-container-max mx-auto">
+<div class="flex items-center gap-md mb-xl">
+<h2 class="font-headline-md text-headline-md text-primary-fixed">About Me</h2>
+<div class="h-px flex-grow bg-primary-fixed/30"></div>
+<span class="font-code-snippet text-primary-fixed/50">SECTION_01</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+<div class="chamfer bg-surface-container border border-outline-variant p-lg shadow-[0_10px_30px_rgba(0,0,0,0.5)] reveal-on-scroll" style="transition-delay: 100ms">
+<div class="flex items-center gap-xs mb-md">
+<span class="material-symbols-outlined text-primary-fixed text-sm">terminal</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">terminal.exe</span>
+</div>
+<p class="font-body-lg text-on-surface leading-relaxed">
+                        I am a specialized AI Product Manager dedicated to bridging the gap between cutting-edge LLM capabilities and practical business intelligence. With a focus on autonomous agents and RAG (Retrieval-Augmented Generation), I architect systems that don't just process data—they act on it. My methodology combines rigorous 0-1 product development with deep technical understanding of agentic workflows and semantic retrieval.
+                    </p>
+</div>
+<div class="space-y-lg">
+<div class="space-y-md reveal-on-scroll" style="transition-delay: 200ms">
+<h3 class="font-label-caps text-label-caps text-primary-fixed">Capabilities</h3>
+<div class="space-y-sm">
+<div>
+<div class="flex justify-between text-xs font-code-snippet mb-1">
+<span>AI Agent Design</span>
+<span class="text-primary-fixed">95%</span>
+</div>
+<div class="w-full h-2 bg-surface-container-high chamfer overflow-hidden">
+<div class="h-full bg-primary-fixed shadow-[0_0_10px_#60ff99]" style="width: 95%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-xs font-code-snippet mb-1">
+<span>RAG Architecture</span>
+<span class="text-primary-fixed">90%</span>
+</div>
+<div class="w-full h-2 bg-surface-container-high chamfer overflow-hidden">
+<div class="h-full bg-primary-fixed shadow-[0_0_10px_#60ff99]" style="width: 90%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-xs font-code-snippet mb-1">
+<span>0-&gt;1 Launch</span>
+<span class="text-primary-fixed">80%</span>
+</div>
+<div class="w-full h-2 bg-surface-container-high chamfer overflow-hidden">
+<div class="h-full bg-primary-fixed shadow-[0_0_10px_#60ff99]" style="width: 80%"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="space-y-md reveal-on-scroll" style="transition-delay: 300ms">
+<h3 class="font-label-caps text-label-caps text-primary-fixed">Core Skills &amp; Projects</h3>
+<ul class="font-code-snippet text-on-surface-variant space-y-xs">
+<li class="flex items-center gap-md">
+<span class="text-primary-fixed">0x01</span> Supermarket Manager Agent
+                            </li>
+<li class="flex items-center gap-md">
+<span class="text-primary-fixed">0x02</span> Store Digital Operation Management APP
+                            </li>
+<li class="flex items-center gap-md">
+<span class="text-primary-fixed">0x03</span> Data Inventory Skill
+                            </li>
+<li class="flex items-center gap-md">
+<span class="text-primary-fixed">0x04</span> Activity Review Skill
+                            </li>
+<li class="flex items-center gap-md">
+<span class="text-primary-fixed">0x05</span> Intelligent Scheduling Skill
+                            </li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Portfolio Section -->
+<section class="py-xl px-md reveal-on-scroll" id="portfolio">
+<div class="max-w-container-max mx-auto">
+<div class="flex items-center gap-md mb-xl">
+<span class="font-code-snippet text-primary-fixed/50">SECTION_02</span>
+<div class="h-px flex-grow bg-primary-fixed/30"></div>
+<h2 class="font-headline-md text-headline-md text-primary-fixed text-right">Portfolio</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md">
+<!-- Card 1 -->
+<div class="chamfer bg-surface-container-high border border-outline-variant p-md flex flex-col justify-between hover-glow hover:border-primary-fixed transition-all group reveal-on-scroll">
+<div>
+<div class="text-[10px] font-label-caps text-primary-fixed/50 mb-xs">[PROJECT_ALPHA]</div>
+<h3 class="font-headline-md text-headline-md text-on-surface group-hover:text-primary-fixed transition-colors">Supermarket Manager Agent</h3>
+<p class="text-sm text-on-surface-variant mt-sm">Autonomous orchestration of store operations using multi-agent frameworks for real-time inventory and logistics.</p>
+<div class="flex flex-wrap gap-xs mt-md">
+<span class="bg-primary-fixed/10 text-primary-fixed text-[10px] font-label-caps px-xs py-1 border border-primary-fixed/30 chamfer">AI AGENT</span>
+<span class="bg-primary-fixed/10 text-primary-fixed text-[10px] font-label-caps px-xs py-1 border border-primary-fixed/30 chamfer">LOGISTICS</span>
+</div>
+</div>
+<a class="mt-lg flex items-center gap-xs font-label-caps text-xs text-primary-fixed hover:gap-md transition-all" href="#">
+                        View Details <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+<!-- Card 2 -->
+<div class="chamfer bg-surface-container-high border border-outline-variant p-md flex flex-col justify-between hover-glow hover:border-primary-fixed transition-all group reveal-on-scroll" style="transition-delay: 100ms">
+<div>
+<div class="text-[10px] font-label-caps text-primary-fixed/50 mb-xs">[PROJECT_BETA]</div>
+<h3 class="font-headline-md text-headline-md text-on-surface group-hover:text-primary-fixed transition-colors">Store Digital Operation APP</h3>
+<p class="text-sm text-on-surface-variant mt-sm">Comprehensive mobile interface for real-time data visualization and decision support in retail environments.</p>
+<div class="flex flex-wrap gap-xs mt-md">
+<span class="bg-primary-fixed/10 text-primary-fixed text-[10px] font-label-caps px-xs py-1 border border-primary-fixed/30 chamfer">UI/UX</span>
+<span class="bg-primary-fixed/10 text-primary-fixed text-[10px] font-label-caps px-xs py-1 border border-primary-fixed/30 chamfer">0-1</span>
+</div>
+</div>
+<a class="mt-lg flex items-center gap-xs font-label-caps text-xs text-primary-fixed hover:gap-md transition-all" href="#">
+                        View Details <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+<!-- Card 3 -->
+<div class="chamfer bg-surface-container-high border border-outline-variant p-md flex flex-col justify-between hover-glow hover:border-primary-fixed transition-all group reveal-on-scroll" style="transition-delay: 200ms">
+<div>
+<div class="text-[10px] font-label-caps text-primary-fixed/50 mb-xs">[PROJECT_GAMMA]</div>
+<h3 class="font-headline-md text-headline-md text-on-surface group-hover:text-primary-fixed transition-colors">Data Inventory Skill</h3>
+<p class="text-sm text-on-surface-variant mt-sm">Semantic retrieval engine enabling conversational queries against complex relational supply chain databases.</p>
+<div class="flex flex-wrap gap-xs mt-md">
+<span class="bg-primary-fixed/10 text-primary-fixed text-[10px] font-label-caps px-xs py-1 border border-primary-fixed/30 chamfer">RAG</span>
+<span class="bg-primary-fixed/10 text-primary-fixed text-[10px] font-label-caps px-xs py-1 border border-primary-fixed/30 chamfer">LLM</span>
+</div>
+</div>
+<a class="mt-lg flex items-center gap-xs font-label-caps text-xs text-primary-fixed hover:gap-md transition-all" href="#">
+                        View Details <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- Methodology Section -->
+<section class="py-xl px-md bg-surface-container-lowest/50 reveal-on-scroll" id="methodology">
+<div class="max-w-container-max mx-auto">
+<div class="flex items-center gap-md mb-xl">
+<h2 class="font-headline-md text-headline-md text-primary-fixed">Methodology</h2>
+<div class="h-px flex-grow bg-primary-fixed/30"></div>
+<span class="font-code-snippet text-primary-fixed/50">SECTION_03</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+<div class="chamfer bg-surface-container border border-outline-variant p-lg text-center space-y-md hover-glow hover:bg-surface-container-high transition-all reveal-on-scroll">
+<div class="w-16 h-16 mx-auto flex items-center justify-center border-2 border-primary-fixed chamfer shadow-[0_0_15px_rgba(96,255,153,0.2)]">
+<span class="material-symbols-outlined text-primary-fixed text-3xl">search</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-primary-fixed">Discover</h3>
+<p class="text-on-surface-variant font-body-md">Problem space mapping, stakeholder interviews, and deep-dive technical feasibility audits for AI implementation.</p>
+</div>
+<div class="chamfer bg-surface-container border border-outline-variant p-lg text-center space-y-md hover-glow hover:bg-surface-container-high transition-all reveal-on-scroll" style="transition-delay: 100ms">
+<div class="w-16 h-16 mx-auto flex items-center justify-center border-2 border-primary-fixed chamfer shadow-[0_0_15px_rgba(96,255,153,0.2)]">
+<span class="material-symbols-outlined text-primary-fixed text-3xl">precision_manufacturing</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-primary-fixed">Define</h3>
+<p class="text-on-surface-variant font-body-md">Agent workflow architecture, vector strategy definition, and MVP scoping for 0-&gt;1 product deployments.</p>
+</div>
+<div class="chamfer bg-surface-container border border-outline-variant p-lg text-center space-y-md hover-glow hover:bg-surface-container-high transition-all reveal-on-scroll" style="transition-delay: 200ms">
+<div class="w-16 h-16 mx-auto flex items-center justify-center border-2 border-primary-fixed chamfer shadow-[0_0_15px_rgba(96,255,153,0.2)]">
+<span class="material-symbols-outlined text-primary-fixed text-3xl">rocket_launch</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-primary-fixed">Deliver</h3>
+<p class="text-on-surface-variant font-body-md">Iterative implementation, prompt engineering optimization, and feedback-loop integration for production agents.</p>
+</div>
+</div>
+<div class="mt-xl p-md chamfer bg-surface-container-low border border-primary-fixed/30 reveal-on-scroll">
+<div class="font-code-snippet text-primary-fixed animate-pulse">
+                    &gt; workflow: discover -&gt; define -&gt; deliver -&gt; measure
+                </div>
+</div>
+</div>
+</section>
+<!-- Contact Section -->
+<section class="py-xl px-md reveal-on-scroll" id="contact">
+<div class="max-w-container-max mx-auto">
+<div class="flex items-center gap-md mb-xl">
+<span class="font-code-snippet text-primary-fixed/50">SECTION_04</span>
+<div class="h-px flex-grow bg-primary-fixed/30"></div>
+<h2 class="font-headline-md text-headline-md text-primary-fixed text-right">Contact Me</h2>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-xl items-center">
+<div class="relative flex justify-center reveal-on-scroll">
+<div class="w-64 h-64 border-4 border-primary-fixed flex items-center justify-center chamfer logo-pulse">
+<span class="font-display-lg text-[120px] text-primary-fixed">Q</span>
+</div>
+</div>
+<div class="space-y-lg reveal-on-scroll" style="transition-delay: 200ms">
+<div class="space-y-md">
+<div class="group">
+<label class="font-label-caps text-label-caps text-primary-fixed mb-xs block">WeChat</label>
+<div class="flex items-center gap-md p-md bg-surface-container-low border-b border-primary-fixed/30 group-hover:border-primary-fixed transition-all cursor-pointer">
+<span class="text-primary-fixed opacity-50">&gt;</span>
+<span class="font-code-snippet text-body-lg">QR_Terminal_01</span>
+</div>
+</div>
+<div class="group">
+<label class="font-label-caps text-label-caps text-primary-fixed mb-xs block">GitHub</label>
+<div class="flex items-center gap-md p-md bg-surface-container-low border-b border-primary-fixed/30 group-hover:border-primary-fixed transition-all cursor-pointer">
+<span class="text-primary-fixed opacity-50">&gt;</span>
+<span class="font-code-snippet text-body-lg">@qr_pm</span>
+</div>
+</div>
+<div class="group">
+<label class="font-label-caps text-label-caps text-primary-fixed mb-xs block">Google Email</label>
+<div class="flex items-center gap-md p-md bg-surface-container-low border-b border-primary-fixed/30 group-hover:border-primary-fixed transition-all cursor-pointer">
+<span class="text-primary-fixed opacity-50">&gt;</span>
+<span class="font-code-snippet text-body-lg">qr.ai.pm@gmail.com</span>
+</div>
+</div>
+</div>
+<p class="font-code-snippet text-xs text-on-surface-variant">
+                        ESTABLISHING CONNECTION... ENCRYPTED CHANNEL SECURED.
+                    </p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer class="bg-surface-container-lowest border-t border-primary-fixed/30 shadow-[0_-4px_20px_rgba(0,228,121,0.1)] py-md mt-xl">
+<div class="flex flex-col md:flex-row justify-between items-center px-lg max-w-container-max mx-auto">
+<div class="font-label-caps text-label-caps text-primary-fixed">Q_PM_TERMINAL</div>
+<div class="font-code-snippet text-code-snippet text-on-surface-variant mt-sm md:mt-0">
+            © 2026 QIANDI'S PERSONAL WEBSITE. ALL RIGHTS RESERVED.
+        </div>
+<div class="flex gap-md mt-sm md:mt-0 font-code-snippet text-on-surface-variant">
+<a class="hover:text-primary-fixed transition-colors" href="#">GitHub</a>
+<a class="hover:text-primary-fixed transition-colors" href="#">LinkedIn</a>
+<a class="hover:text-primary-fixed transition-colors" href="#">WeChat</a>
+</div>
+</div>
+</footer>
+<script>
+    // Reveal animations on scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+                
+                // Trigger typewriter if the element contains it
+                const typewriter = entry.target.querySelector('#typewriter-text');
+                if (typewriter && !typewriter.dataset.started) {
+                    startTypewriter(typewriter);
+                }
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal-on-scroll').forEach(el => revealObserver.observe(el));
+
+    // Typewriter effect
+    function startTypewriter(element) {
+        element.dataset.started = "true";
+        const text = element.dataset.text;
+        let i = 0;
+        const speed = 40;
+
+        function type() {
+            if (i < text.length) {
+                element.textContent += text.charAt(i);
+                i++;
+                setTimeout(type, speed);
+            }
+        }
+        type();
+    }
+
+    // Smooth scroll for nav links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            document.querySelector(this.getAttribute('href')).scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    });
+
+    // Navigation active state
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('nav a');
+
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            const sectionHeight = section.clientHeight;
+            if (pageYOffset >= (sectionTop - sectionHeight / 3)) {
+                current = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('text-primary-fixed', 'font-bold', 'border-b-2', 'border-primary-fixed', 'pb-1');
+            link.classList.add('text-on-surface-variant', 'font-medium');
+            if (link.getAttribute('href').includes(current)) {
+                link.classList.remove('text-on-surface-variant', 'font-medium');
+                link.classList.add('text-primary-fixed', 'font-bold', 'border-b-2', 'border-primary-fixed', 'pb-1');
+            }
+        });
+    });
+</script>
+</body></html>

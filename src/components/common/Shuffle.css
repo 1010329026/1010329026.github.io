@@ -1,0 +1,24 @@
+.shuffle-parent {
+  display: inline-block;
+  line-height: inherit;
+}
+
+.shuffle-parent:not(.is-ready) {
+  opacity: 0;
+}
+
+.shuffle-parent.is-ready {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shuffle-parent {
+    opacity: 1 !important;
+  }
+}
+
+.shuffle-char,
+.shuffle-word,
+.shuffle-line {
+  display: inline-block;
+}
